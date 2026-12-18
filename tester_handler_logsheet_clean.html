@@ -185,7 +185,7 @@
 </style>
 </head>
 <body>
-<div id="floatingMachineInfo" style="position:fixed; top:16px; right:20px; background:#fff; border-radius:12px; padding:0; box-shadow:0 8px 24px rgba(0,0,0,0.15), 0 0 0 2px #ffc107; z-index:1000; font-size:12px; min-width:190px; overflow:hidden;">
+<div id="floatingMachineInfo" style="position:fixed; top:16px; right:20px; background:#fff; border-radius:12px; padding:0; box-shadow:0 8px 24px rgba(0,0,0,0.15), 0 0 0 2px #ffc107; z-index:1000; font-size:12px; min-width:190px; overflow:hidden; zoom:0.6;">
   <div style="background:linear-gradient(135deg, #ffc107 0%, #e0a800 100%); padding:8px 14px; font-weight:700; color:#333; letter-spacing:0.5px; font-size:11px; text-transform:uppercase; display:flex; align-items:center; gap:6px;">
     <span style="font-size:14px;">🖥️</span> MACHINE INFO<span class="status-text"> : Idle</span>
   </div>
@@ -2112,6 +2112,32 @@ function updateOutput() {
   const el = document.getElementById('displayOutput');
   if (el) el.textContent = sum.toLocaleString();
 }
+
+(function makeMachineInfoDraggable() {
+  const box = document.getElementById('floatingMachineInfo');
+  if (!box) return;
+  let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+  box.addEventListener('contextmenu', e => e.preventDefault());
+  box.addEventListener('mousedown', e => {
+    if (e.button !== 2) return;
+    e.preventDefault();
+    dragging = true;
+    startX = e.clientX; startY = e.clientY;
+    const r = box.getBoundingClientRect();
+    box.style.right = 'auto';
+    startLeft = r.left; startTop = r.top;
+    box.style.left = startLeft + 'px';
+    box.style.top = startTop + 'px';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging || !(e.buttons & 2)) return;
+    box.style.left = (startLeft + e.clientX - startX) + 'px';
+    box.style.top = (startTop + e.clientY - startY) + 'px';
+  });
+  document.addEventListener('mouseup', e => {
+    if (e.button === 2) dragging = false;
+  });
+})();
 
 function updateMachineDisplay() {
   const tester = document.getElementById('testerNo')?.value || '-';
