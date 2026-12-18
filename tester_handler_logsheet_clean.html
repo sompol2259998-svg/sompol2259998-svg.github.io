@@ -194,9 +194,13 @@
       <span style="color:#1a5276; font-size:10px; font-weight:600; text-transform:uppercase;">Tester</span>
       <span id="displayTesterNo" style="color:#0d3b66; font-weight:700; font-size:13px;">-</span>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#e8f4fc; border-radius:6px; border-left:3px solid #2471a3;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding:7px 10px; background:#e8f4fc; border-radius:6px; border-left:3px solid #2471a3;">
       <span style="color:#1a5276; font-size:10px; font-weight:600; text-transform:uppercase;">Handler</span>
       <span id="displayHandlerNo" style="color:#0d3b66; font-weight:700; font-size:13px;">-</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding:7px 10px; background:#e8f6e8; border-radius:6px; border-left:3px solid #28a745;">
+      <span style="color:#1e7e34; font-size:10px; font-weight:600; text-transform:uppercase;">Output</span>
+      <span id="displayOutput" style="color:#1e7e34; font-weight:700; font-size:13px;">0</span>
     </div>
   </div>
 </div>
@@ -888,12 +892,13 @@ function createRow() {
     span.textContent = '3000';
     span.style.cssText = 'font-weight:bold; color:#1a5276;';
     tdPartial.appendChild(span);
-    
+
     const timeFinishInput = tr.cells[4]?.querySelector('input');
     if (timeFinishInput && !timeFinishInput.value) {
       const now = new Date();
       timeFinishInput.value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
     }
+    updateOutput();
   };
   tdPartial.appendChild(btnFinish);
   tr.appendChild(tdPartial);
@@ -1227,6 +1232,7 @@ function handleItemChange(select) {
         const now = new Date();
         timeFinishInput.value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
       }
+      updateOutput();
     };
     qtyCell.appendChild(btnFinish);
 
@@ -1268,6 +1274,7 @@ function handleItemChange(select) {
                                    String(now.getSeconds()).padStart(2,'0');
         }
       }
+      updateOutput();
     };
     qtyCell.appendChild(input);
   } else if (value === 'Counting') {
@@ -1324,6 +1331,7 @@ function handleItemChange(select) {
     input.style.cssText = 'width:100%; border:none; text-align:center;';
     qtyCell.appendChild(input);
   }
+  updateOutput();
 }
 
 function calcTotalUnits() {
@@ -1364,6 +1372,7 @@ function confirmCounting() {
                                String(now.getSeconds()).padStart(2,'0');
     }
   }
+  updateOutput();
   closeCountingModal();
   window.currentCountingRow = null;
 }
@@ -1411,7 +1420,8 @@ function validateCombineSum(row) {
   const val1 = parseInt(input1.value) || 0;
   const val2 = parseInt(input2.value) || 0;
   const sum = val1 + val2;
-  
+  updateOutput();
+
   if (input1.value && input2.value) {
     if (sum !== 3000) {
       input1.style.background = '#ffcccc';
@@ -1920,8 +1930,9 @@ function addRow(n=1) {
 
   
   updateReelNumbers();
+  updateOutput();
 
-  
+
   const allRows = document.querySelectorAll('#logBody tr, #flowContainer table.main-log tbody tr');
   allRows.forEach((row, idx) => {
     if (idx < allRows.length - n) {
@@ -2085,6 +2096,23 @@ window.appData = window.appData || {};
   updateBadgeColor(''); 
 })();
 
+function updateOutput() {
+  let sum = 0;
+  document.querySelectorAll('#logBody tr, #flowContainer table.main-log tbody tr').forEach(row => {
+    const cell = row.cells[3];
+    if (!cell) return;
+    const inputs = cell.querySelectorAll('input');
+    if (inputs.length) {
+      inputs.forEach(inp => { const v = parseFloat(inp.value); if (!isNaN(v)) sum += v; });
+    } else {
+      const m = (cell.textContent || '').match(/\d[\d,]*/);
+      if (m) sum += parseFloat(m[0].replace(/,/g, ''));
+    }
+  });
+  const el = document.getElementById('displayOutput');
+  if (el) el.textContent = sum.toLocaleString();
+}
+
 function updateMachineDisplay() {
   const tester = document.getElementById('testerNo')?.value || '-';
   const handler = safeStorageGet('setupHandlerNo') || document.getElementById('handlerNo')?.value || '-';
@@ -2092,6 +2120,7 @@ function updateMachineDisplay() {
   const elH = document.getElementById('displayHandlerNo');
   if (elT) elT.textContent = tester || '-';
   if (elH) elH.textContent = handler || '-';
+  updateOutput();
 }
 
 function updateBadgeColor(item) {
